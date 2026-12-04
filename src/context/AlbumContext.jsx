@@ -68,26 +68,26 @@ export function AlbumProvider({ children }) {
   }, []);
 
   const toggleFavorite = (albumId) => {
-    setFavorites((prev) => {
-      const exists = prev.includes(albumId);
-      const updated = exists
-        ? prev.filter((id) => id !== albumId)
-        : [...prev, albumId];
-      localStorage.setItem("xyz_favorites", JSON.stringify(updated));
-      message.success(exists ? "Removed from favorites" : "Added to favorites");
-      return updated;
-    });
+    const exists = favorites.includes(albumId);
+    const updated = exists
+      ? favorites.filter((id) => id !== albumId)
+      : [...favorites, albumId];
+
+    setFavorites(updated);
+    localStorage.setItem("xyz_favorites", JSON.stringify(updated));
+    message.success(exists ? "Removed from favorites" : "Added to favorites");
   };
 
   const toggleCompare = (albumId) => {
-    setCompareIds((prev) => {
-      if (prev.includes(albumId)) return prev.filter((id) => id !== albumId);
-      if (prev.length >= 3) {
-        message.warning("You can compare up to 3 albums at once.");
-        return prev;
-      }
-      return [...prev, albumId];
-    });
+    if (compareIds.includes(albumId)) {
+      setCompareIds(compareIds.filter((id) => id !== albumId));
+      return;
+    }
+    if (compareIds.length >= 3) {
+      message.warning("You can compare up to 3 albums at once.");
+      return;
+    }
+    setCompareIds([...compareIds, albumId]);
   };
 
   const clearCompare = () => {

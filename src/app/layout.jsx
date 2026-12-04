@@ -1,7 +1,6 @@
 import React from "react";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
-import { ConfigProvider, theme } from "antd";
-import { AlbumProvider } from "../context/AlbumContext";
+import Providers from "../components/Providers";
 import "./globals.css";
 
 export const metadata = {
@@ -14,19 +13,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <AntdRegistry>
-          <ConfigProvider
-            theme={{
-              algorithm: theme.darkAlgorithm,
-              token: {
-                colorPrimary: "#6366f1",
-                colorBgBase: "#0b0d13",
-                colorBgContainer: "#141824",
-                borderRadius: 10,
-              },
-            }}
-          >
-            <AlbumProvider>{children}</AlbumProvider>
-          </ConfigProvider>
+          <Providers>{children}</Providers>
         </AntdRegistry>
       </body>
     </html>
