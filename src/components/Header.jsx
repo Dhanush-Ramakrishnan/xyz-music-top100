@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Layout, Typography, Badge, Space, Tag, Button } from "antd";
+import { Layout, Typography, Badge, Space, Tag, Button, Grid } from "antd";
 import {
   CustomerServiceOutlined,
   HeartFilled,
@@ -11,6 +11,7 @@ import { useAlbums } from "../context/AlbumContext";
 
 const { Header: AntHeader } = Layout;
 const { Title, Text } = Typography;
+const { useBreakpoint } = Grid;
 
 export default function Header() {
   const {
@@ -21,6 +22,10 @@ export default function Header() {
     setIsWrappedOpen,
   } = useAlbums();
 
+  const screens = useBreakpoint();
+  // Default to desktop layout until client breakpoint hydrates
+  const isMobile = screens.xs && !screens.sm;
+
   return (
     <AntHeader
       style={{
@@ -29,8 +34,9 @@ export default function Header() {
         zIndex: 20,
         background: "#141824",
         borderBottom: "1px solid #2a3143",
-        padding: "0 24px",
-        height: 68,
+        padding: isMobile ? "10px 16px" : "0 24px",
+        height: isMobile ? "auto" : 68,
+        lineHeight: "normal",
         display: "flex",
         alignItems: "center",
       }}
@@ -41,47 +47,82 @@ export default function Header() {
           width: "100%",
           margin: "0 auto",
           display: "flex",
+          flexWrap: "wrap",
           alignItems: "center",
           justifyContent: "space-between",
+          gap: isMobile ? 10 : 16,
         }}
       >
-        <Space size="middle" align="center">
-          <CustomerServiceOutlined style={{ fontSize: 26, color: "#6366f1" }} />
-          <Title level={4} style={{ margin: 0, letterSpacing: "-0.02em" }}>
+        {/* Brand Section */}
+        <Space size={8} align="center" style={{ flexShrink: 0 }}>
+          <CustomerServiceOutlined
+            style={{ fontSize: isMobile ? 22 : 26, color: "#6366f1" }}
+          />
+          <Title
+            level={4}
+            style={{
+              margin: 0,
+              fontSize: isMobile ? 18 : 20,
+              letterSpacing: "-0.02em",
+              whiteSpace: "nowrap",
+            }}
+          >
             XYZ Music
           </Title>
-          <Tag color="geekblue" style={{ fontWeight: 600, margin: 0 }}>
-            TOP 100
+          <Tag
+            color="geekblue"
+            style={{ fontWeight: 600, margin: 0, whiteSpace: "nowrap" }}
+          >
+            TOP {albums.length || 100}
           </Tag>
         </Space>
 
-        <Space size="middle">
-          <Text type="secondary">
-            Showing{" "}
-            <strong style={{ color: "#fff" }}>{filteredAlbums.length}</strong>{" "}
-            albums
-          </Text>
+        {/* Action Controls */}
+        <Space
+          size={isMobile ? 8 : 14}
+          wrap
+          style={{
+            justifyContent: isMobile ? "space-between" : "flex-end",
+            width: isMobile ? "100%" : "auto",
+          }}
+        >
+          {!isMobile && (
+            <Text type="secondary" style={{ whiteSpace: "nowrap" }}>
+              Showing{" "}
+              <strong style={{ color: "#fff" }}>{filteredAlbums.length}</strong>{" "}
+              albums
+            </Text>
+          )}
 
-          <Button
-            icon={<BarChartOutlined />}
-            onClick={() => setIsInsightsOpen(true)}
-            size="middle"
-          >
-            Insights
-          </Button>
-          <Button
-            type="primary"
-            onClick={() => setIsWrappedOpen(true)}
-            style={{
-              background: "linear-gradient(90deg, #6366f1, #ec4899)",
-              border: "none",
-              fontWeight: 600,
-            }}
-          >
-            2026 Wrapped
-          </Button>
+          <Space size={8}>
+            <Button
+              icon={<BarChartOutlined />}
+              onClick={() => setIsInsightsOpen(true)}
+              size={isMobile ? "small" : "middle"}
+            >
+              Insights
+            </Button>
 
-          <Badge count={favorites.length} showZero color="#f43f5e">
+            <Button
+              type="primary"
+              size={isMobile ? "small" : "middle"}
+              onClick={() => setIsWrappedOpen(true)}
+              style={{
+                background: "linear-gradient(90deg, #6366f1, #ec4899)",
+                border: "none",
+                fontWeight: 600,
+              }}
+            >
+              2026 Wrapped
+            </Button>
+          </Space>
+
+          <Badge
+            count={favorites.length}
+            showZero
+            color="#f43f5e"
+            offset={[-2, 2]}
+          >
             <HeartFilled
               style={{ fontSize: 18, color: "#f43f5e", paddingRight: 6 }}
             />

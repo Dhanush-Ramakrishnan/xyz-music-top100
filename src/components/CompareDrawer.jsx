@@ -117,21 +117,25 @@ export default function CompareDrawer() {
       <div
         style={{
           position: "fixed",
-          bottom: 20,
+          bottom: 16,
           left: "50%",
           transform: "translateX(-50%)",
+          width: "max-content",
+          maxWidth: "calc(100vw - 24px)",
           background: "#141824",
           border: "1px solid #10b981",
           borderRadius: 999,
-          padding: "10px 20px",
+          padding: "8px 14px",
           boxShadow: "0 12px 30px rgba(0, 0, 0, 0.65)",
           zIndex: 40,
         }}
       >
-        <Space size="middle">
-          <SwapOutlined style={{ color: "#10b981", fontSize: 18 }} />
-          <Text>
-            <strong>{compareAlbums.length}</strong> / 3 selected
+        <Space size={10} align="center" style={{ flexWrap: "nowrap" }}>
+          <SwapOutlined
+            style={{ color: "#10b981", fontSize: 16, flexShrink: 0 }}
+          />
+          <Text style={{ whiteSpace: "nowrap", fontSize: 13 }}>
+            <strong>{compareAlbums.length}</strong>/3 selected
           </Text>
           <Button
             type="primary"
@@ -142,12 +146,18 @@ export default function CompareDrawer() {
               borderColor: "#10b981",
               color: "#042f2e",
               fontWeight: 700,
+              whiteSpace: "nowrap",
             }}
             onClick={() => setIsCompareModalOpen(true)}
           >
-            Compare Now
+            Compare
           </Button>
-          <Button type="text" size="small" onClick={clearCompare}>
+          <Button
+            type="text"
+            size="small"
+            onClick={clearCompare}
+            style={{ padding: "0 6px", whiteSpace: "nowrap" }}
+          >
             Clear
           </Button>
         </Space>
