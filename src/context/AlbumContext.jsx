@@ -19,7 +19,7 @@ export function AlbumProvider({ children }) {
 
   // Filter & Sort States
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState("All");
+  const [selectedGenre, setSelectedGenre] = useState([]);
   const [sortBy, setSortBy] = useState("rank");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
 
@@ -30,6 +30,8 @@ export function AlbumProvider({ children }) {
   const [activeAlbum, setActiveAlbum] = useState(null);
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
 
+  const [isInsightsOpen, setIsInsightsOpen] = useState(false);
+  const [isWrappedOpen, setIsWrappedOpen] = useState(false);
   useEffect(() => {
     try {
       const savedFavs = JSON.parse(
@@ -94,7 +96,10 @@ export function AlbumProvider({ children }) {
     setCompareIds([]);
     setIsCompareModalOpen(false);
   };
-
+  const clearRecentlyViewed = () => {
+    setRecentlyViewedIds([]);
+    localStorage.removeItem("xyz_recent");
+  };
   const openAlbumDetails = (album) => {
     setActiveAlbum(album);
     setRecentlyViewedIds((prev) => {
@@ -109,15 +114,16 @@ export function AlbumProvider({ children }) {
 
   const genres = useMemo(() => {
     const unique = new Set(albums.map((a) => a.genre));
-    return ["All", ...Array.from(unique).sort()];
+    return Array.from(unique).sort();
   }, [albums]);
 
   const filteredAlbums = useMemo(() => {
     return albums
       .filter((album) => {
         if (showFavoritesOnly && !favorites.includes(album.id)) return false;
-        if (selectedGenre !== "All" && album.genre !== selectedGenre)
+        if (selectedGenre.length > 0 && !selectedGenre.includes(album.genre)) {
           return false;
+        }
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           return (
@@ -192,6 +198,11 @@ export function AlbumProvider({ children }) {
         setActiveAlbum,
         openAlbumDetails,
         recentlyViewedAlbums,
+        clearRecentlyViewed,
+        isInsightsOpen,
+        setIsInsightsOpen,
+        isWrappedOpen,
+        setIsWrappedOpen,
       }}
     >
       {children}

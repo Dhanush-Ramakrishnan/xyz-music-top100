@@ -1,7 +1,18 @@
 "use client";
 
-import React from "react";
-import { Modal, Row, Col, Typography, Tag, Button, Space, Divider } from "antd";
+import React, { useEffect, useState } from "react";
+import {
+  Modal,
+  Row,
+  Col,
+  Typography,
+  Tag,
+  Button,
+  Space,
+  Divider,
+  List,
+  Spin,
+} from "antd";
 import {
   ExportOutlined,
   HeartFilled,
@@ -10,12 +21,41 @@ import {
   CustomerServiceOutlined,
 } from "@ant-design/icons";
 import { useAlbums } from "../context/AlbumContext";
+import { fetchAlbumTracks } from "../services/itunesApi";
 
 const { Title, Text, Paragraph } = Typography;
 
 export default function AlbumModal() {
   const { activeAlbum, setActiveAlbum, favorites, toggleFavorite } =
     useAlbums();
+
+  const [tracks, setTracks] = useState([]);
+  const [loadingTracks, setLoadingTracks] = useState(false);
+
+  useEffect(() => {
+    if (!activeAlbum) {
+      setTracks([]);
+      return;
+    }
+
+    let isMounted = true;
+    setLoadingTracks(true);
+
+    fetchAlbumTracks(activeAlbum.id)
+      .then((songList) => {
+        if (isMounted) setTracks(songList);
+      })
+      .catch(() => {
+        if (isMounted) setTracks([]);
+      })
+      .finally(() => {
+        if (isMounted) setLoadingTracks(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activeAlbum]);
 
   if (!activeAlbum) return null;
 
@@ -26,11 +66,11 @@ export default function AlbumModal() {
       open={Boolean(activeAlbum)}
       onCancel={() => setActiveAlbum(null)}
       footer={null}
-      width={680}
+      width={720}
       centered
     >
       <Row gutter={[20, 20]} align="middle" style={{ marginTop: 8 }}>
-        <Col xs={24} sm={10}>
+        <Col xs={24} sm={9}>
           <img
             src={activeAlbum.artwork}
             alt={activeAlbum.name}
@@ -38,7 +78,7 @@ export default function AlbumModal() {
           />
         </Col>
 
-        <Col xs={24} sm={14}>
+        <Col xs={24} sm={15}>
           <Tag color="geekblue" style={{ marginBottom: 8 }}>
             Chart Rank #{activeAlbum.rank}
           </Tag>
@@ -56,9 +96,7 @@ export default function AlbumModal() {
             size={6}
             style={{ width: "100%", marginBottom: 12 }}
           >
-            <Text type="secondary">
-              <Tag color="purple">{activeAlbum.genre}</Tag>
-            </Text>
+            <Tag color="purple">{activeAlbum.genre}</Tag>
             <Text type="secondary">
               <CustomerServiceOutlined style={{ marginRight: 8 }} />
               {activeAlbum.trackCount} Tracks &bull;{" "}
@@ -72,7 +110,7 @@ export default function AlbumModal() {
 
           <Paragraph
             type="secondary"
-            style={{ fontSize: 12, marginBottom: 16 }}
+            style={{ fontSize: 12, marginBottom: 14 }}
           >
             {activeAlbum.rights}
           </Paragraph>
@@ -97,6 +135,72 @@ export default function AlbumModal() {
           </Space>
         </Col>
       </Row>
+
+      <Divider style={{ margin: "18px 0 12px" }}>
+        <Text type="secondary" style={{ fontSize: 12 }}>
+          {loadingTracks
+            ? "Loading Tracklist..."
+            : `Album Tracklist (${
+                tracks.length || activeAlbum.trackCount
+              } Tracks)`}
+        </Text>
+      </Divider>
+
+      {loadingTracks ? (
+        <div style={{ textAlign: "center", padding: "24px 0" }}>
+          <Spin size="small" />
+        </div>
+      ) : tracks.length === 0 ? (
+        <Text
+          type="secondary"
+          style={{ display: "block", textAlign: "center", padding: "12px 0" }}
+        >
+          Tracklist details are unavailable for this release.
+        </Text>
+      ) : (
+        <div style={{ maxHeight: 240, overflowY: "auto", paddingRight: 4 }}>
+          <List
+            size="small"
+            dataSource={tracks}
+            renderItem={(track) => (
+              <List.Item
+                style={{ padding: "8px 12px" }}
+                actions={[
+                  <Text key="dur" type="secondary" style={{ fontSize: 12 }}>
+                    {track.duration}
+                  </Text>,
+                ]}
+              >
+                <Space size={12} style={{ minWidth: 0 }}>
+                  <Text type="secondary" style={{ width: 24, fontSize: 12 }}>
+                    {track.trackNumber}.
+                  </Text>
+                  <div style={{ minWidth: 0 }}>
+                    <Text
+                      ellipsis
+                      style={{
+                        display: "block",
+                        maxWidth: 420,
+                        color: "#f8fafc",
+                      }}
+                    >
+                      {track.trackName}
+                    </Text>
+                    {track.artistName !== activeAlbum.artist && (
+                      <Text
+                        type="secondary"
+                        style={{ fontSize: 11, display: "block" }}
+                      >
+                        {track.artistName}
+                      </Text>
+                    )}
+                  </div>
+                </Space>
+              </List.Item>
+            )}
+          />
+        </div>
+      )}
     </Modal>
   );
 }

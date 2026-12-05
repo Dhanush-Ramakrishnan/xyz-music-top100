@@ -1,15 +1,25 @@
 "use client";
 
 import React from "react";
-import { Layout, Typography, Badge, Space, Tag } from "antd";
-import { CustomerServiceOutlined, HeartFilled } from "@ant-design/icons";
+import { Layout, Typography, Badge, Space, Tag, Button } from "antd";
+import {
+  CustomerServiceOutlined,
+  HeartFilled,
+  BarChartOutlined,
+} from "@ant-design/icons";
 import { useAlbums } from "../context/AlbumContext";
 
 const { Header: AntHeader } = Layout;
 const { Title, Text } = Typography;
 
 export default function Header() {
-  const { filteredAlbums, favorites } = useAlbums();
+  const {
+    albums,
+    filteredAlbums,
+    favorites,
+    setIsInsightsOpen,
+    setIsWrappedOpen,
+  } = useAlbums();
 
   return (
     <AntHeader
@@ -45,12 +55,32 @@ export default function Header() {
           </Tag>
         </Space>
 
-        <Space size="large">
+        <Space size="middle">
           <Text type="secondary">
             Showing{" "}
             <strong style={{ color: "#fff" }}>{filteredAlbums.length}</strong>{" "}
             albums
           </Text>
+
+          <Button
+            icon={<BarChartOutlined />}
+            onClick={() => setIsInsightsOpen(true)}
+            size="middle"
+          >
+            Insights
+          </Button>
+          <Button
+            type="primary"
+            onClick={() => setIsWrappedOpen(true)}
+            style={{
+              background: "linear-gradient(90deg, #6366f1, #ec4899)",
+              border: "none",
+              fontWeight: 600,
+            }}
+          >
+            2026 Wrapped
+          </Button>
+
           <Badge count={favorites.length} showZero color="#f43f5e">
             <HeartFilled
               style={{ fontSize: 18, color: "#f43f5e", paddingRight: 6 }}

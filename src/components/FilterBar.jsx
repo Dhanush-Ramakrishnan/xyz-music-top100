@@ -9,6 +9,7 @@ const { Text } = Typography;
 
 export default function FilterBar() {
   const {
+    albums,
     searchQuery,
     setSearchQuery,
     genres,
@@ -26,7 +27,7 @@ export default function FilterBar() {
       style={{ maxWidth: 1360, margin: "24px auto 0", padding: "0 24px" }}
     >
       <Row gutter={[12, 12]} align="middle">
-        <Col xs={24} md={10} lg={10}>
+        <Col xs={24} md={9} lg={9}>
           <Input
             size="large"
             allowClear
@@ -38,16 +39,20 @@ export default function FilterBar() {
           />
         </Col>
 
-        <Col xs={12} sm={8} md={5} lg={5}>
+        <Col xs={12} sm={8} md={6} lg={6}>
           <Select
+            mode="multiple"
             size="large"
+            allowClear
+            maxTagCount="responsive"
+            placeholder="All Genres"
             style={{ width: "100%" }}
             value={selectedGenre}
             onChange={setSelectedGenre}
-            aria-label="Filter by genre"
+            aria-label="Filter by genres"
             options={genres.map((genre) => ({
               value: genre,
-              label: genre === "All" ? "All Genres" : genre,
+              label: genre,
             }))}
           />
         </Col>
@@ -60,7 +65,10 @@ export default function FilterBar() {
             onChange={setSortBy}
             aria-label="Sort albums"
             options={[
-              { value: "rank", label: "Chart Rank (#1 - #100)" },
+              {
+                value: "rank",
+                label: `Chart Rank (#1 - #${albums.length || 100})`,
+              },
               { value: "newest", label: "Release Date (Newest)" },
               { value: "price-asc", label: "Price (Low to High)" },
               { value: "price-desc", label: "Price (High to Low)" },
