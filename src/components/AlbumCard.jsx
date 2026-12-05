@@ -30,6 +30,7 @@ export default function AlbumCard({ album }) {
         background: "#1a1f2e",
         borderColor: isCompared ? "#10b981" : "#2a3143",
         overflow: "hidden",
+        cursor: "auto",
       }}
       styles={{
         body: {
@@ -47,6 +48,7 @@ export default function AlbumCard({ album }) {
             aspectRatio: "1 / 1",
             background: "#111520",
             overflow: "hidden",
+            cursor: "pointer",
           }}
         >
           <img
